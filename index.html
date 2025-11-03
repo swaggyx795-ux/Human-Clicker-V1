@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Clicker</title>
+    <!-- Inline CSS to avoid external dependencies -->
+    <style>
+/* General styles */
+body {
+    margin: 0;
+    font-family: 'Trebuchet MS', sans-serif;
+    /* Set a base dark gradient. The actual colors will be dynamically adjusted
+       in the script based on total population. */
+    background: radial-gradient(circle at center, #0d1128 0%, #04050a 100%);
+    color: #e0e4f7;
+    overflow-x: hidden;
+}
+
+/* Messages display area */
+#messages-display {
+    margin-top: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(23, 36, 78, 0.8);
+    border: 1px solid #3b4f77;
+    border-radius: 8px;
+    padding: 12px;
+    color: #a5b4fc;
+    font-size: 0.95em;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Hospital name input and button */
+#hospital-name-setting {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+#hospital-name-input {
+    padding: 8px 12px;
+    background: rgba(23, 36, 78, 0.8);
+    border: 1px solid #3b4f77;
+    border-radius: 6px;
+    color: #e0e4f7;
+    font-size: 1em;
+    flex: 1;
+    min-width: 200px;
+}
+
+#hospital-name-button {
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #5a4dee, #8b6ff5);
+    border: none;
+    border-radius: 6px;
+    color: #f5f5f5;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s ease, transform 0.1s ease;
+}
+
+#hospital-name-button:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #6c5ddb, #9c83f7);
+}
+
+/* Codes display area */
+#codes-display {
+    margin-top: 15px;
+    padding: 10px 14px;
+    background: rgba(23, 36, 78, 0.8);
+    border: 1px solid #3b4f77;
+    border-radius: 8px;
+    color: #c5aaff;
+    font-weight: 600;
+    font-size: 1em;
+    min-height: 24px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    font-size: 3em;
+    margin-bottom: 5px;
+    color: #ffffff;
+}
+
+#stats {
+    font-size: 1.2em;
+    margin-top: 6px;
+    color: #a5b4fc;
+}
+
+main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+/* Panels */
+.left-panel, .right-panel {
+    background: rgba(16, 29, 64, 0.8);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    margin: 10px;
+    padding: 24px;
+}
+
+.left-panel {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 280px;
+}
+
+.right-panel {
+    flex: 1;
+    min-width: 300px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.right-panel h2 {
+    text-align: center;
+    color: #c7d2fe;
+    margin-bottom: 20px;
+    font-size: 1.6em;
+}
+
+/* Big human button */
+#big-human {
+    width: 280px;
+    height: 280px;
+    border: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at top left, #4b3bb4, #2d266f);
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    overflow: hidden;
+    transition: transform 0.15s ease;
+}
+
+#big-human:hover {
+    transform: scale(1.08);
+}
+
+.big-human-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.7em;
+    color: #f5f5f5;
+    pointer-events: none;
+}
+
+/* Store upgrades */
+.upgrade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    transition: transform 0.15s ease, background 0.25s ease;
+}
+.upgrade:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.08);
+}
+
+.upgrade-details {
+    flex-grow: 1;
+    margin-right: 12px;
+    color: #c5cce7;
+}
+
+.upgrade-title {
+    font-weight: bold;
+    color: #f1f5fb;
+    margin-bottom: 4px;
+    font-size: 1.05em;
+}
+
+.upgrade-icon {
+    font-size: 1.8em;
+    margin-right: 16px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    color: #e0e4f7;
+    flex-shrink: 0;
+}
+
+.upgrade button {
+    padding: 10px 16px;
+    background: linear-gradient(135deg, #5a4dee, #8b6ff5);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9em;
+    color: #f5f5f5;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: background 0.3s ease, transform 0.15s ease;
+}
+
+/* Disabled upgrade buttons use a muted palette */
+.upgrade button:disabled {
+    background: #44486a;
+    color: #777cae;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Hover state for active upgrade buttons */
+.upgrade button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #6c5ddb, #9c83f7);
+}
+
+footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.9em;
+    color: #6a6f9a;
+}
+
+/* Ripple effect */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+    transform: scale(0);
+    animation: ripple 0.6s linear;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Bounce animation */
+@keyframes bounce {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+
+.bounce {
+    animation: bounce 0.3s;
+}
+
+/* Codes display styling */
+#codes-display {
+    margin-top: 20px;
+    font-size: 0.9em;
+    color: #c5aaff;
+    background: rgba(23, 36, 78, 0.8);
+    border: 1px solid #3b4f77;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Skeleton count styling */
+#skeleton-count {
+    color: #a5b4fc;
+}
+
+/* Code redeem input and button */
+#code-redeem {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+#code-input {
+    padding: 6px 10px;
+    background: rgba(23, 36, 78, 0.8);
+    border: 1px solid #3b4f77;
+    border-radius: 6px;
+    color: #e0e4f7;
+    font-size: 0.95em;
+    flex: 1;
+    min-width: 200px;
+}
+
+#code-button {
+    padding: 6px 12px;
+    background: linear-gradient(135deg, #5a4dee, #8b6ff5);
+    border: none;
+    border-radius: 6px;
+    color: #f5f5f5;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background 0.3s ease, transform 0.15s ease;
+}
+
+#code-button:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #6c5ddb, #9c83f7);
+}
+
+/* Buffs and inventory display */
+#buffs-display {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    width: 260px;
+    max-height: 280px;
+    overflow-y: auto;
+    background: rgba(23, 36, 78, 0.9);
+    border: 1px solid #3b4f77;
+    border-radius: 8px;
+    padding: 12px;
+    color: #a5b4fc;
+    font-size: 0.9em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    z-index: 100;
+}
+
+.buff-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.buff-item span {
+    margin-right: 6px;
+}
+
+.buff-use-button {
+    padding: 4px 8px;
+    font-size: 0.8em;
+    background: linear-gradient(135deg, #5a4dee, #8b6ff5);
+    border: none;
+    border-radius: 4px;
+    color: #f5f5f5;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.15s ease;
+}
+
+.buff-use-button:hover {
+    background: linear-gradient(135deg, #6c5ddb, #9c83f7);
+    transform: translateY(-2px);
+}
+
+/* Skeleton shop items */
+#skeleton-shop .shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    color: #c5cce7;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+}
+
+#skeleton-shop .shop-item button {
+    padding: 6px 12px;
+    background: linear-gradient(135deg, #5a4dee, #8b6ff5);
+    border: none;
+    border-radius: 6px;
+    color: #f5f5f5;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: background 0.3s ease, transform 0.15s ease;
+}
+
+#skeleton-shop .shop-item button:disabled {
+    background: #44486a;
+    color: #777cae;
+    cursor: not-allowed;
+}
+
+#skeleton-shop .shop-item button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #6c5ddb, #9c83f7);
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Human Clicker</h1>
+            <div id="stats">
+                <span id="human-count">0</span> humans<br>
+                <span id="cps">0 per second</span>
+                <br><span id="skeleton-count">0 skeletons</span>
+                <div id="hospital-name-setting">
+                    <input type="text" id="hospital-name-input" placeholder="Enter hospital name">
+                    <button id="hospital-name-button">Save</button>
+                </div>
+            </div>
+        </header>
+        <main>
+            <div class="left-panel">
+                <button id="big-human">
+                    <span class="big-human-text">Click Me</span>
+                </button>
+            </div>
+            <div class="right-panel">
+                <h2>Build your civilization</h2>
+                <div id="store">
+                    <!-- Upgrades will be inserted here dynamically -->
+                </div>
+                <h2>Skeleton Upgrades</h2>
+                <div id="skeleton-store">
+                    <!-- Skeleton upgrades will be inserted here -->
+                </div>
+                <h2>Skeleton Shop</h2>
+                <div id="skeleton-shop">
+                    <!-- Skeleton shop items will be inserted here -->
+                </div>
+            </div>
+        </main>
+        <!-- Moved codes and messages display outside scrollable panel -->
+        <div id="codes-display"></div>
+        <div id="messages-display"></div>
+        <!-- Code redeem area -->
+        <div id="code-redeem">
+            <input type="text" id="code-input" placeholder="Enter code">
+            <button id="code-button">Redeem</button>
+        </div>
+        <!-- Buffs and Inventory display (bottom left) -->
+        <div id="buffs-display"></div>
+        <footer>
+            <p>Inspired by Cookie Clicker. This is a fan-made project for educational purposes.</p>
+        </footer>
+    </div>
+    <!-- Inline JavaScript for game logic -->
+    <script>
+// Human Clicker Game with Upgrades, Skeletons, Codes, Idle Clicker
+
+let humanCount = 0;
+let totalHumansProduced = 0;
+let totalCps = 0; // normal upgrades cps
+let totalSkeletonCps = 0; // skeleton upgrades cps
+let skeletons = []; // each skeleton: {created: timestamp}
+// Starting threshold for skeleton spawn. Halved for Halloween event (2x skeleton rarity).
+let nextSkeletonCheck = 2500;
+let idleClickerPurchased = false;
+
+// Additional game state variables
+let autoRedeemerPurchased = false;    // Tracks if the Auto Redeemer upgrade has been bought
+let availableCodes = [];              // List of secret codes awaiting redemption
+let activeBuffs = [];                 // Currently active buffs with their expiration times
+let inventory = [];                   // Potions acquired through codes or shop waiting to be used
+let skeletonSpawnModifier = 1;        // Multiplier affecting skeleton spawn chance (boosted by buffs)
+// Milestones for celebratory messages. These milestones celebrate major population achievements.
+const milestones = [
+    1000,       // first thousand
+    5000,       // five thousand
+    10000,      // ten thousand
+    50000,      // fifty thousand
+    100000,     // one hundred thousand
+    500000,     // half a million
+    1000000,    // one million
+    5000000,    // five million
+    10000000,   // ten million
+    50000000,   // fifty million
+    100000000,  // one hundred million
+    500000000,  // five hundred million
+    1000000000  // one billion
+];
+let milestonesAchieved = [];
+
+// UI elements
+const humanCountElement = document.getElementById('human-count');
+const cpsElement = document.getElementById('cps');
+const skeletonCountElement = document.getElementById('skeleton-count');
+const bigHumanButton = document.getElementById('big-human');
+const storeElement = document.getElementById('store');
+const skeletonStoreElement = document.getElementById('skeleton-store');
+const codesDisplay = document.getElementById('codes-display');
+
+// Messages and hospital name elements
+const messagesDisplay = document.getElementById('messages-display');
+const hospitalNameInput = document.getElementById('hospital-name-input');
+const hospitalNameButton = document.getElementById('hospital-name-button');
+let hospitalName = 'Your hospital';
+let messages = [];
+let messageIndex = 0;
+
+// Define meaningful buildings with icons and descriptions. The first five
+// represent the early game, and the remainder will be generated based on
+// extraBuildingsInfo below. Each object includes a unique id, name,
+// base cost, current cost, cps (humans per second), count, description and
+// icon.
+let buildings = [
+    {
+        id: 'midwife',
+        name: 'Midwife',
+        baseCost: 10, // reduced cost for easier early progression
+        cost: 10,
+        cps: 0.1,
+        count: 0,
+        description: 'Skilled midwives deliver new humans to your door.',
+        icon: '🤱'
+    },
+    {
+        id: 'clinic',
+        name: 'Clinic',
+        baseCost: 50, // lowered cost
+        cost: 50,
+        cps: 1,
+        count: 0,
+        description: 'A small clinic providing basic healthcare and births.',
+        icon: '🏥'
+    },
+    {
+        id: 'hospital',
+        name: 'Hospital',
+        baseCost: 400, // lowered cost to ease progression
+        cost: 400,
+        cps: 8,
+        count: 0,
+        description: 'A full‑scale hospital caring for thousands of patients and births.',
+        icon: '🏨'
+    },
+    {
+        id: 'maternity-wing',
+        name: 'Maternity Wing',
+        baseCost: 1000, // lowered cost
+        cost: 1000,
+        cps: 47,
+        count: 0,
+        description: 'A dedicated maternity wing ensures a steady flow of newborns.',
+        icon: '👶'
+    },
+    {
+        id: 'metropolis',
+        name: 'Metropolis',
+        baseCost: 10000, // lowered cost
+        cost: 10000,
+        cps: 260,
+        count: 0,
+        description: 'A bustling metropolis filled with families and births.',
+        icon: '🏙️'
+    }
+];
+
+// Additional upgrades information with names, descriptions and icons. The cost
+// and cps for these will be calculated dynamically relative to the previous
+// upgrade (multiplying by 1.5) to maintain a smooth difficulty curve.
+const extraBuildingsInfo = [
+    { name: 'Mega Hospital', description: 'A sprawling medical complex with endless wards.', icon: '🏢' },
+    { name: 'Fertility Clinic', description: 'Advanced treatments boost population growth.', icon: '🌱' },
+    { name: 'Population Center', description: 'A densely populated hub humming with life.', icon: '🌆' },
+    { name: 'Reproduction Research Facility', description: 'Scientists push the boundaries of human creation.', icon: '🧪' },
+    { name: 'Genetic Lab', description: 'Engineers perfect DNA for optimal births.', icon: '🧬' },
+    { name: 'Biotech Facility', description: 'Biotech breakthroughs accelerate reproduction.', icon: '🔬' },
+    { name: 'Human Factory', description: 'An industrial complex mass‑producing humans.', icon: '🏭' },
+    { name: 'Stem Cell Lab', description: 'Stem cells are harvested for rapid growth.', icon: '🧫' },
+    { name: 'Cloning Facility', description: 'Copy existing humans to scale your population.', icon: '👥' },
+    { name: 'Artificial Womb', description: 'Synthetic wombs nurture humans beyond nature.', icon: '🥚' },
+    { name: 'Surrogacy Agency', description: 'Compassionate surrogates expand your ranks.', icon: '👩‍⚕️' },
+    { name: 'Life Incubator', description: 'Incubators speed up early development.', icon: '🥚' },
+    { name: 'Bioengineering Hub', description: 'Engineers craft custom traits for your offspring.', icon: '🧬' },
+    { name: 'Human Hatchery', description: 'Nurture humans like chicks in a modern hatchery.', icon: '🥚' },
+    { name: 'Replication Complex', description: 'Replication lines duplicate humans efficiently.', icon: '🏗️' },
+    { name: 'DNA Splicer', description: 'Splice genes to create superior humans.', icon: '🧬' },
+    { name: 'Birth Accelerator', description: 'Accelerate gestation to cut the wait.', icon: '⚡' },
+    { name: 'Life Catalyst', description: 'Catalysts spark rapid tissue growth.', icon: '🔥' },
+    { name: 'Biofabricator', description: 'Fabricate organs and bodies with ease.', icon: '👩‍🔬' },
+    { name: 'Nanobot Nursery', description: 'Microscopic robots assemble humans atom by atom.', icon: '🤖' },
+    { name: 'Human Assembly Line', description: 'A fully automated assembly line for humans.', icon: '🏭' },
+    { name: 'Cryogenic Nursery', description: 'Cryogenic chambers preserve and gestate life.', icon: '❄️' },
+    { name: 'Clone Army', description: 'Raise an army of identical humans.', icon: '🎖️' },
+    { name: 'Genetic Forge', description: 'Forge genetic masterpieces in a high‑tech forge.', icon: '⚙️' },
+    { name: 'Utopia Lab', description: 'Dream up the perfect human society.', icon: '🌌' },
+    { name: 'Cryo‑Breeder', description: 'Breed life in the cold depths of science.', icon: '🧊' },
+    { name: 'Quantum Nursery', description: 'Quantum mechanics births humans across realities.', icon: '⚛️' },
+    { name: 'Planetary Nursery', description: 'Whole planets dedicated to raising humans.', icon: '🌍' },
+    { name: 'Cosmic Breeder', description: 'Breeding programmes span star systems.', icon: '🪐' },
+    { name: 'Galactic Womb', description: 'The very galaxy itself becomes a womb.', icon: '🌌' },
+    { name: 'Universe Farm', description: 'A farm that cultivates humans across the universe.', icon: '✨' },
+    { name: 'Cosmic Factory', description: 'Factory operations scaled to cosmic levels.', icon: '🌠' },
+    { name: 'Dimensional Nursery', description: 'Nurse humans across multiple dimensions.', icon: '🌠' },
+    { name: 'Multiverse Lab', description: 'Experiments in every possible universe.', icon: '🚀' },
+    { name: 'Omniverse Breeder', description: 'Breed humans across all of existence.', icon: '🌀' },
+    { name: 'Hyperdimensional Incubator', description: 'Incubate humans in hyperspace.', icon: '🕳' },
+    { name: 'Spacetime Breeder', description: 'Manipulate spacetime to multiply humans.', icon: '⌛' },
+    { name: 'Infinity Complex', description: 'An infinite complex producing infinite lives.', icon: '♾️' },
+    { name: 'Eternity Research', description: 'Research that spans eternity.', icon: '🕰️' },
+    { name: 'Reality Forge', description: 'Forge new realities for your humans.', icon: '🧿' },
+    { name: 'Existence Hatchery', description: 'Hatch existence itself into being.', icon: '🧬' },
+    { name: 'Void Nursery', description: 'Raise life in the void between worlds.', icon: '🕳' },
+    { name: 'Supreme Bio Lab', description: 'The pinnacle of biological science.', icon: '🥼' },
+    { name: 'Ascension Factory', description: 'Produce ascended beings by the dozen.', icon: '📈' },
+    { name: 'Divine Birthplace', description: 'Where gods themselves bring life into existence.', icon: '🌅' }
+];
+
+// Dynamically generate the additional upgrades. We scale cost and cps by a
+// reduced factor (1.2) relative to the previous building to make
+// progression smoother and upgrades easier to acquire.
+let previousBuilding = buildings[buildings.length - 1];
+extraBuildingsInfo.forEach(info => {
+    // Reduce the scaling factor from 1.3 to 1.2 to make upgrades easier to obtain
+    const baseCost = previousBuilding.baseCost * 1.2;
+    const cost = baseCost;
+    const cps = previousBuilding.cps * 1.2;
+    const id = info.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    buildings.push({
+        id,
+        name: info.name,
+        baseCost,
+        cost,
+        cps,
+        count: 0,
+        description: info.description,
+        icon: info.icon
+    });
+    previousBuilding = buildings[buildings.length - 1];
+});
+
+// Append the Idle Clicker upgrade which doubles all passive production once purchased.
+// Reduced cost compared to previous version to make it easier to obtain.
+// Idle Clicker should be easier to acquire; reduce cost to 3× the last building’s base cost
+const idleCostCalc = previousBuilding.baseCost * 3;
+const idleUpgradeEntry = {
+    id: 'idle-clicker',
+    name: 'Idle Clicker',
+    baseCost: idleCostCalc,
+    cost: idleCostCalc,
+    cps: 0,
+    count: 0,
+    description: 'Automatically clicks for you when you are idle.',
+    icon: '🤖'
+};
+buildings.push(idleUpgradeEntry);
+
+// Append the Auto Redeemer upgrade which automatically redeems secret codes when found.
+// Auto Redeemer should also be more attainable; set cost to 1.5× the idle clicker cost
+const autoRedeemerCost = idleCostCalc * 1.5;
+const autoRedeemerEntry = {
+    id: 'auto-redeemer',
+    name: 'Auto Redeemer',
+    baseCost: autoRedeemerCost,
+    cost: autoRedeemerCost,
+    cps: 0,
+    count: 0,
+    description: 'Automatically redeems secret codes you find.',
+    icon: '🗝️'
+};
+buildings.push(autoRedeemerEntry);
+
+// Skeleton upgrades definitions. These represent grim facilities that use
+// collected skeletons as currency to unlock massive population bonuses. Each
+// entry includes a name, a thematic icon and a description.
+const skeletonInfo = [
+    { name: 'Bone Heap', icon: '🦴', description: 'Pile up bones to summon new life.' },
+    { name: 'Graveyard', icon: '🪦', description: 'Haunted graveyards channel ancient spirits.' },
+    { name: 'Crypt', icon: '⚰️', description: 'Descend into crypts to harvest hidden power.' },
+    { name: 'Catacomb', icon: '🏚️', description: 'A labyrinthine catacomb teeming with secrets.' },
+    { name: 'Necropolis', icon: '🏰', description: 'A city of the dead fuels the living.' },
+    { name: 'Ossuary', icon: '🦴', description: 'Bones upon bones amplify your growth.' },
+    { name: 'Tomb', icon: '🏺', description: 'Ancient tombs reverberate with life energy.' },
+    { name: 'Mausoleum', icon: '🏛️', description: 'Monumental mausoleums boost production immensely.' },
+    { name: 'Burial Ground', icon: '💀', description: 'A solemn burial ground hums with potential.' },
+    { name: 'Underworld', icon: '👻', description: 'Journey to the underworld to harness its power.' }
+];
+const skeletonBuildings = [];
+skeletonInfo.forEach((info, index) => {
+    // Skeleton upgrades scale off the corresponding normal upgrade (by index)
+    const cps = buildings[index].cps * 25;
+    const baseCost = 5 * Math.pow(2, index);
+    const cost = baseCost;
+    const id = info.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    skeletonBuildings.push({
+        id,
+        name: info.name,
+        baseCost,
+        cost,
+        cps,
+        count: 0,
+        description: info.description,
+        icon: info.icon
+    });
+});
+
+// Define the Skeleton Shop items. These items can be purchased with skeletons
+// and grant potent potions to your inventory. Costs scale gently as items are
+// repurchased.
+const skeletonShopItems = [
+    {
+        id: 'skel2x10',
+        name: 'Bone Brew',
+        baseCost: 3,
+        cost: 3,
+        count: 0,
+        description: 'Double production for 10 minutes.',
+        effect: { type: 'potion', name: 'Bone Brew (2× for 10m)', multiplier: 2, duration: 600 }
+    },
+    {
+        id: 'skel3x5',
+        name: 'Spirit Elixir',
+        baseCost: 5,
+        cost: 5,
+        count: 0,
+        description: 'Triple production for 5 minutes.',
+        effect: { type: 'potion', name: 'Spirit Elixir (3× for 5m)', multiplier: 3, duration: 300 }
+    },
+    {
+        id: 'skelInstantHumans',
+        name: 'Flesh Reagent',
+        baseCost: 4,
+        cost: 4,
+        count: 0,
+        description: 'Instantly gain 5,000 humans.',
+        effect: { type: 'potion', name: 'Flesh Reagent (+5,000 humans)', instantHumans: 5000 }
+    },
+    {
+        id: 'skelInstantSkeletons',
+        name: 'Bone Charm',
+        baseCost: 6,
+        cost: 6,
+        count: 0,
+        description: 'Gain 5 skeletons instantly.',
+        effect: { type: 'potion', name: 'Bone Charm (+5 skeletons)', instantSkeletons: 5 }
+    },
+    {
+        id: 'skel5x3',
+        name: 'Necromancer’s Touch',
+        baseCost: 8,
+        cost: 8,
+        count: 0,
+        description: 'Increase production by 5× for 3 minutes.',
+        effect: { type: 'potion', name: 'Necromancer’s Touch (5× for 3m)', multiplier: 5, duration: 180 }
+    }
+];
+
+// Effects list used for secret codes. Contains both temporary buffs and potions.
+// Each entry has a rarity value (1 = common, 4 = legendary) and weight used for weighted random selection.
+const effectsList = [];
+(() => {
+    // Generate production multipliers with various durations
+    const multipliers = [1.25, 1.5, 1.75, 2, 2.5, 3];
+    const durations = [300, 600, 900, 1200, 1800, 3600]; // 5m,10m,15m,20m,30m,60m
+    multipliers.forEach(mult => {
+        durations.forEach(dur => {
+            let rarity;
+            if (mult <= 1.5) rarity = 1;
+            else if (mult <= 2) rarity = 2;
+            else if (mult <= 2.5) rarity = 3;
+            else rarity = 4;
+            const minutes = Math.floor(dur / 60);
+            const name = `${mult}× Production (${minutes}m)`;
+            const weight = 6 - rarity; // Higher rarity -> lower weight
+            effectsList.push({
+                type: 'buff',
+                name: name,
+                multiplier: mult,
+                duration: dur,
+                rarity: rarity,
+                weight: weight
+            });
+        });
+    });
+    // Instant human potions
+    const humanAmounts = [1000, 5000, 10000, 20000, 50000];
+    humanAmounts.forEach((amt, index) => {
+        const rarity = index < 2 ? 1 : index < 3 ? 2 : index < 4 ? 3 : 4;
+        const weight = 6 - rarity;
+        effectsList.push({
+            type: 'potion',
+            name: `Instant ${amt.toLocaleString()} Humans`,
+            instantHumans: amt,
+            rarity: rarity,
+            weight: weight
+        });
+    });
+    // Instant skeleton potions
+    const skeletonAmounts = [1, 3, 5, 10, 20];
+    skeletonAmounts.forEach((amt, index) => {
+        const rarity = index < 2 ? 1 : index < 3 ? 2 : index < 4 ? 3 : 4;
+        const weight = 6 - rarity;
+        effectsList.push({
+            type: 'potion',
+            name: `Instant ${amt} Skeleton${amt > 1 ? 's' : ''}`,
+            instantSkeletons: amt,
+            rarity: rarity,
+            weight: weight
+        });
+    });
+    // Skeleton spawn boost buffs
+    const spawnBoosts = [
+        { mult: 1.5, dur: 600 },
+        { mult: 2,   dur: 300 },
+        { mult: 3,   dur: 180 },
+        { mult: 1.5, dur: 1200 },
+        { mult: 2,   dur: 900 }
+    ];
+    spawnBoosts.forEach((item, index) => {
+        const rarity = item.mult <= 1.5 ? 2 : item.mult <= 2 ? 3 : 4;
+        const weight = 6 - rarity;
+        const minutes = Math.floor(item.dur / 60);
+        effectsList.push({
+            type: 'buff',
+            name: `${item.mult}× Skeleton Spawn (${minutes}m)`,
+            skeletonMultiplier: item.mult,
+            duration: item.dur,
+            rarity: rarity,
+            weight: weight
+        });
+    });
+})();
+
+// Initialize store UI
+function initStore() {
+    buildings.forEach(building => {
+        const upgradeElement = document.createElement('div');
+        upgradeElement.className = 'upgrade';
+        upgradeElement.id = 'upgrade-' + building.id;
+
+        // Icon for the upgrade
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'upgrade-icon';
+        iconDiv.textContent = building.icon || '';
+
+        const details = document.createElement('div');
+        details.className = 'upgrade-details';
+        const title = document.createElement('div');
+        title.className = 'upgrade-title';
+        title.textContent = building.name;
+        const desc = document.createElement('div');
+        desc.textContent = building.description;
+        const info = document.createElement('div');
+        info.id = 'info-' + building.id;
+        info.textContent = `Cost: ${Math.round(building.cost)} | Produces: ${building.cps.toFixed(1)} humans/sec | Owned: ${building.count}`;
+
+        details.appendChild(title);
+        details.appendChild(desc);
+        details.appendChild(info);
+
+        const button = document.createElement('button');
+        button.textContent = 'Buy';
+        button.disabled = true;
+        button.addEventListener('click', () => purchaseBuilding(building.id));
+
+        // Compose the upgrade element
+        upgradeElement.appendChild(iconDiv);
+        upgradeElement.appendChild(details);
+        upgradeElement.appendChild(button);
+
+        storeElement.appendChild(upgradeElement);
+    });
+}
+
+// Initialize skeleton store UI
+function initSkeletonStore() {
+    skeletonBuildings.forEach(skeleton => {
+        const upgradeElement = document.createElement('div');
+        upgradeElement.className = 'upgrade';
+        upgradeElement.id = 'skeleton-upgrade-' + skeleton.id;
+
+        // Icon for the skeleton upgrade
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'upgrade-icon';
+        iconDiv.textContent = skeleton.icon || '';
+
+        const details = document.createElement('div');
+        details.className = 'upgrade-details';
+        const title = document.createElement('div');
+        title.className = 'upgrade-title';
+        title.textContent = skeleton.name;
+        const desc = document.createElement('div');
+        desc.textContent = skeleton.description;
+        const info = document.createElement('div');
+        info.id = 'skeleton-info-' + skeleton.id;
+        info.textContent = `Cost: ${Math.round(skeleton.cost)} skeletons | Produces: ${skeleton.cps.toFixed(1)} humans/sec | Owned: ${skeleton.count}`;
+
+        details.appendChild(title);
+        details.appendChild(desc);
+        details.appendChild(info);
+
+        const button = document.createElement('button');
+        button.textContent = 'Buy';
+        button.disabled = true;
+        button.addEventListener('click', () => purchaseSkeletonBuilding(skeleton.id));
+
+        upgradeElement.appendChild(iconDiv);
+        upgradeElement.appendChild(details);
+        upgradeElement.appendChild(button);
+
+        skeletonStoreElement.appendChild(upgradeElement);
+    });
+}
+
+// Initialize the skeleton shop UI
+function initSkeletonShop() {
+    const shopContainer = document.getElementById('skeleton-shop');
+    skeletonShopItems.forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'shop-item';
+        itemDiv.id = 'skeleton-shop-' + item.id;
+        // Title
+        const title = document.createElement('div');
+        title.className = 'upgrade-title';
+        title.textContent = item.name;
+        // Description
+        const desc = document.createElement('div');
+        desc.textContent = item.description;
+        // Cost display
+        const cost = document.createElement('div');
+        cost.id = 'skeleton-shop-cost-' + item.id;
+        cost.textContent = `Cost: ${Math.round(item.cost)} skeletons`;
+        // Buy button
+        const button = document.createElement('button');
+        button.textContent = 'Buy';
+        button.addEventListener('click', () => purchaseSkeletonShopItem(item.id));
+        // Compose item
+        itemDiv.appendChild(title);
+        itemDiv.appendChild(desc);
+        itemDiv.appendChild(cost);
+        itemDiv.appendChild(button);
+        shopContainer.appendChild(itemDiv);
+    });
+}
+
+// Update UI elements
+function updateUI() {
+    humanCountElement.textContent = humanCount.toFixed(1);
+    // Calculate total production, applying active buffs and idle clicker doubling
+    const baseProduction = totalCps + totalSkeletonCps;
+    const multiplier = getTotalMultiplier();
+    let effectiveProduction = baseProduction * multiplier;
+    if (idleClickerPurchased) {
+        effectiveProduction *= 2;
+    }
+    cpsElement.textContent = `${effectiveProduction.toFixed(1)} per second`;
+    skeletonCountElement.textContent = `${skeletons.length} skeletons`;
+
+    // Update normal store items
+    buildings.forEach(building => {
+        const info = document.getElementById('info-' + building.id);
+        if (info) {
+            info.textContent = `Cost: ${Math.round(building.cost)} | Produces: ${building.cps.toFixed(1)} humans/sec | Owned: ${building.count}`;
+        }
+        const upgradeElement = document.getElementById('upgrade-' + building.id);
+        if (upgradeElement) {
+            const button = upgradeElement.querySelector('button');
+            if (button) {
+                // Disable purchase if insufficient humans or if upgrade is single-purchase and already owned
+                const isIdle = building.id === 'idle-clicker';
+                const isAuto = building.id === 'auto-redeemer';
+                const alreadyOwned = (isIdle && idleClickerPurchased) || (isAuto && autoRedeemerPurchased);
+                button.disabled = humanCount < building.cost || alreadyOwned;
+            }
+        }
+    });
+
+    // Update skeleton store items
+    skeletonBuildings.forEach(skeleton => {
+        const info = document.getElementById('skeleton-info-' + skeleton.id);
+        if (info) {
+            info.textContent = `Cost: ${Math.round(skeleton.cost)} skeletons | Produces: ${skeleton.cps.toFixed(1)} humans/sec | Owned: ${skeleton.count}`;
+        }
+        const upgradeElement = document.getElementById('skeleton-upgrade-' + skeleton.id);
+        if (upgradeElement) {
+            const button = upgradeElement.querySelector('button');
+            if (button) {
+                button.disabled = skeletons.length < skeleton.cost;
+            }
+        }
+    });
+
+    // Update skeleton shop items
+    skeletonShopItems.forEach(item => {
+        const costEl = document.getElementById('skeleton-shop-cost-' + item.id);
+        if (costEl) {
+            costEl.textContent = `Cost: ${Math.round(item.cost)} skeletons`;
+        }
+        const itemEl = document.getElementById('skeleton-shop-' + item.id);
+        if (itemEl) {
+            const button = itemEl.querySelector('button');
+            if (button) {
+                button.disabled = skeletons.length < Math.round(item.cost);
+            }
+        }
+    });
+
+    // Update buffs display
+    updateBuffsUI();
+
+    // Adjust background based on human count
+    adjustBackground();
+}
+
+// Purchase a normal building
+function purchaseBuilding(id) {
+    const building = buildings.find(b => b.id === id);
+    if (!building) return;
+
+    if (id === 'idle-clicker') {
+        // Idle clicker upgrade
+        if (!idleClickerPurchased && humanCount >= building.cost) {
+            humanCount -= building.cost;
+            idleClickerPurchased = true;
+            maybeGenerateCode();
+            addMessage('Idle Clicker purchased! Production is now doubled.');
+        }
+        updateUI();
+        return;
+    }
+    if (id === 'auto-redeemer') {
+        // Auto redeemer upgrade
+        if (!autoRedeemerPurchased && humanCount >= building.cost) {
+            humanCount -= building.cost;
+            autoRedeemerPurchased = true;
+            maybeGenerateCode();
+            addMessage('Auto Redeemer purchased! Codes will now redeem automatically.');
+        }
+        updateUI();
+        return;
+    }
+
+    if (humanCount >= building.cost) {
+        humanCount -= building.cost;
+        building.count += 1;
+        // Gradual cost increase with an even gentler scaling factor to make upgrades easier to obtain
+        // Lowered growth factor from 1.07 to 1.05
+        building.cost = building.baseCost * Math.pow(1.05, building.count);
+        totalCps += building.cps;
+        maybeGenerateCode();
+        updateUI();
+    }
+}
+
+// Purchase a skeleton building
+function purchaseSkeletonBuilding(id) {
+    const skeleton = skeletonBuildings.find(s => s.id === id);
+    if (!skeleton) return;
+    if (skeletons.length >= skeleton.cost) {
+        // Remove skeleton currency
+        skeletons.splice(0, Math.round(skeleton.cost));
+        skeleton.count += 1;
+        // Skeleton upgrades become gradually more expensive at a lower rate than before
+        // Reduce the growth factor from 1.10 to 1.08 to make skeleton upgrades easier
+        skeleton.cost = skeleton.baseCost * Math.pow(1.08, skeleton.count);
+        totalSkeletonCps += skeleton.cps;
+        maybeGenerateCode();
+        updateUI();
+    }
+}
+
+// Purchase an item from the skeleton shop
+function purchaseSkeletonShopItem(id) {
+    const item = skeletonShopItems.find(i => i.id === id);
+    if (!item) return;
+    const cost = Math.round(item.cost);
+    if (skeletons.length >= cost) {
+        // Spend skeletons
+        skeletons.splice(0, cost);
+        // Grant the potion or buff effect to the player
+        const effect = JSON.parse(JSON.stringify(item.effect));
+        if (effect.type === 'potion') {
+            // Push a copy into the inventory for later use
+            inventory.push(effect);
+        } else if (effect.type === 'buff') {
+            // Directly apply the buff
+            addBuff(effect);
+        }
+        // Increase item count and scale cost slowly
+        item.count += 1;
+        item.cost = item.baseCost * Math.pow(1.2, item.count);
+        maybeGenerateCode();
+        addMessage(`Purchased ${item.name}!`);
+        updateUI();
+    }
+}
+
+// Save the current game state to localStorage
+function saveGame() {
+    try {
+        const state = {
+            humanCount: humanCount,
+            totalHumansProduced: totalHumansProduced,
+            totalCps: totalCps,
+            totalSkeletonCps: totalSkeletonCps,
+            buildings: buildings.map(b => ({ id: b.id, count: b.count, cost: b.cost })),
+            skeletonBuildings: skeletonBuildings.map(s => ({ id: s.id, count: s.count, cost: s.cost })),
+            skeletonShop: skeletonShopItems.map(item => ({ id: item.id, count: item.count, cost: item.cost })),
+            skeletons: skeletons.map(s => s.created),
+            idleClickerPurchased: idleClickerPurchased,
+            autoRedeemerPurchased: autoRedeemerPurchased,
+            hospitalName: hospitalName,
+            activeBuffs: activeBuffs.map(buff => ({
+                name: buff.name,
+                multiplier: buff.multiplier,
+                skeletonMultiplier: buff.skeletonMultiplier,
+                duration: buff.duration,
+                expiresAt: buff.expiresAt
+            })),
+            inventory: inventory,
+            availableCodes: availableCodes,
+            nextSkeletonCheck: nextSkeletonCheck,
+            milestonesAchieved: milestonesAchieved
+        };
+        localStorage.setItem('humanClickerSave', JSON.stringify(state));
+    } catch (e) {
+        // localStorage might not be available (e.g., private mode), ignore errors
+    }
+}
+
+// Load the game state from localStorage if it exists
+function loadGame() {
+    try {
+        const raw = localStorage.getItem('humanClickerSave');
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (!state) return;
+        humanCount = state.humanCount || 0;
+        totalHumansProduced = state.totalHumansProduced || 0;
+        totalCps = 0;
+        totalSkeletonCps = 0;
+        // Restore building counts and costs
+        if (state.buildings) {
+            state.buildings.forEach(saved => {
+                const b = buildings.find(x => x.id === saved.id);
+                if (b) {
+                    b.count = saved.count;
+                    b.cost = saved.cost;
+                    totalCps += b.cps * b.count;
+                }
+            });
+        }
+        // Restore skeleton buildings
+        if (state.skeletonBuildings) {
+            state.skeletonBuildings.forEach(saved => {
+                const s = skeletonBuildings.find(x => x.id === saved.id);
+                if (s) {
+                    s.count = saved.count;
+                    s.cost = saved.cost;
+                    totalSkeletonCps += s.cps * s.count;
+                }
+            });
+        }
+        // Restore skeleton shop items
+        if (state.skeletonShop) {
+            state.skeletonShop.forEach(saved => {
+                const item = skeletonShopItems.find(x => x.id === saved.id);
+                if (item) {
+                    item.count = saved.count;
+                    item.cost = saved.cost;
+                }
+            });
+        }
+        // Restore skeletons
+        skeletons = [];
+        if (state.skeletons) {
+            state.skeletons.forEach(ts => {
+                skeletons.push({ created: ts });
+            });
+        }
+        idleClickerPurchased = state.idleClickerPurchased || false;
+        autoRedeemerPurchased = state.autoRedeemerPurchased || false;
+        hospitalName = state.hospitalName || 'Your hospital';
+        activeBuffs = [];
+        if (state.activeBuffs) {
+            state.activeBuffs.forEach(buff => {
+                // Recalculate remaining duration (if expired, skip)
+                const expiresAt = buff.expiresAt;
+                if (expiresAt > Date.now()) {
+                    activeBuffs.push({
+                        name: buff.name,
+                        multiplier: buff.multiplier,
+                        skeletonMultiplier: buff.skeletonMultiplier,
+                        duration: buff.duration,
+                        expiresAt: expiresAt
+                    });
+                }
+            });
+        }
+        inventory = state.inventory || [];
+        availableCodes = state.availableCodes || [];
+        nextSkeletonCheck = state.nextSkeletonCheck || nextSkeletonCheck;
+        milestonesAchieved = state.milestonesAchieved || [];
+        updateActiveBuffs();
+        updateBuffsUI();
+    } catch (e) {
+        // ignore load errors
+    }
+}
+
+// Choose a random effect from the effectsList based on weighted rarity
+function getRandomEffect() {
+    const totalWeight = effectsList.reduce((sum, eff) => sum + eff.weight, 0);
+    let r = Math.random() * totalWeight;
+    for (const eff of effectsList) {
+        if (r < eff.weight) return JSON.parse(JSON.stringify(eff));
+        r -= eff.weight;
+    }
+    // Fallback
+    return JSON.parse(JSON.stringify(effectsList[0]));
+}
+
+// Adds a buff to the activeBuffs list. Buffs have an expiration time.
+function addBuff(buff) {
+    const expiresAt = Date.now() + (buff.duration || 0) * 1000;
+    const newBuff = { ...buff, expiresAt };
+    activeBuffs.push(newBuff);
+    updateActiveBuffs();
+    updateBuffsUI();
+}
+
+// Use a potion from the inventory
+function usePotion(index) {
+    const potion = inventory[index];
+    if (!potion) return;
+    // Remove from inventory
+    inventory.splice(index, 1);
+    // Apply effect
+    if (potion.instantHumans) {
+        humanCount += potion.instantHumans;
+        totalHumansProduced += potion.instantHumans;
+    }
+    if (potion.instantSkeletons) {
+        for (let i = 0; i < potion.instantSkeletons; i++) {
+            skeletons.push({ created: Date.now() });
+        }
+    }
+    if (potion.multiplier || potion.skeletonMultiplier) {
+        addBuff(potion);
+    }
+    updateUI();
+    addMessage(`Used ${potion.name}!`);
+}
+
+// Update the active buffs list by removing expired ones and recalculating modifiers
+function updateActiveBuffs() {
+    const now = Date.now();
+    activeBuffs = activeBuffs.filter(buff => buff.expiresAt > now);
+    // Recalculate multipliers
+    skeletonSpawnModifier = 1;
+    activeBuffs.forEach(buff => {
+        if (buff.skeletonMultiplier) skeletonSpawnModifier *= buff.skeletonMultiplier;
+    });
+}
+
+// Compute the total production multiplier from active buffs
+function getTotalMultiplier() {
+    let mult = 1;
+    activeBuffs.forEach(buff => {
+        if (buff.multiplier) mult *= buff.multiplier;
+    });
+    return mult;
+}
+
+// Update the buffs/inventory display UI
+function updateBuffsUI() {
+    const container = document.getElementById('buffs-display');
+    container.innerHTML = '';
+    const now = Date.now();
+    // Show active buffs
+    if (activeBuffs.length > 0) {
+        const title = document.createElement('div');
+        title.style.fontWeight = 'bold';
+        title.style.marginBottom = '6px';
+        title.textContent = 'Active Buffs:';
+        container.appendChild(title);
+        activeBuffs.forEach(buff => {
+            const remaining = Math.max(0, Math.floor((buff.expiresAt - now) / 1000));
+            const mins = Math.floor(remaining / 60);
+            const secs = remaining % 60;
+            const buffElem = document.createElement('div');
+            buffElem.className = 'buff-item';
+            buffElem.textContent = `${buff.name} - ${mins}m ${secs}s`;
+            container.appendChild(buffElem);
+        });
+    }
+    // Show inventory
+    if (inventory.length > 0) {
+        const invTitle = document.createElement('div');
+        invTitle.style.fontWeight = 'bold';
+        invTitle.style.marginTop = activeBuffs.length > 0 ? '12px' : '0';
+        invTitle.style.marginBottom = '6px';
+        invTitle.textContent = 'Inventory:';
+        container.appendChild(invTitle);
+        inventory.forEach((item, idx) => {
+            const itemElem = document.createElement('div');
+            itemElem.className = 'buff-item';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = item.name;
+            const useBtn = document.createElement('button');
+            useBtn.className = 'buff-use-button';
+            useBtn.textContent = 'Use';
+            useBtn.addEventListener('click', () => usePotion(idx));
+            itemElem.appendChild(nameSpan);
+            itemElem.appendChild(useBtn);
+            container.appendChild(itemElem);
+        });
+    }
+    if (activeBuffs.length === 0 && inventory.length === 0) {
+        const empty = document.createElement('div');
+        empty.textContent = 'No active buffs or potions.';
+        container.appendChild(empty);
+    }
+}
+
+// Redeem a code entered by the user or automatically by the Auto Redeemer
+function redeemCode(code) {
+    if (!code) return;
+    code = code.trim().toUpperCase();
+    const idx = availableCodes.indexOf(code);
+    if (idx === -1) {
+        addMessage('Invalid or expired code.');
+        return;
+    }
+    // Remove the code from the list of available codes
+    availableCodes.splice(idx, 1);
+    // Grant a random effect
+    const effect = getRandomEffect();
+    if (effect.type === 'buff') {
+        addBuff(effect);
+    } else if (effect.type === 'potion') {
+        inventory.push(effect);
+    }
+    addMessage(`Code redeemed! You received: ${effect.name}`);
+    updateBuffsUI();
+    updateUI();
+}
+
+// Show messages in the messages-display area
+function addMessage(msg) {
+    const msgElem = document.createElement('div');
+    msgElem.textContent = msg;
+    messagesDisplay.appendChild(msgElem);
+    messagesDisplay.scrollTop = messagesDisplay.scrollHeight;
+}
+
+// Global error handler to surface runtime errors in the message area for debugging
+window.onerror = function(message, source, lineno, colno, error) {
+    const errorMsg = `⚠️ Error: ${message} (line ${lineno})`;
+    addMessage(errorMsg);
+    return false; // allow default handling
+};
+
+// Check milestones and display celebratory messages
+function checkMilestones() {
+    milestones.forEach(milestone => {
+        if (totalHumansProduced >= milestone && !milestonesAchieved.includes(milestone)) {
+            milestonesAchieved.push(milestone);
+            // Celebrate with a unique message emphasising the scale achieved
+            if (milestone >= 1000000) {
+                addMessage(`🚀 Monumental achievement! ${hospitalName} has surpassed ${milestone.toLocaleString()} humans!`);
+            } else if (milestone >= 100000) {
+                addMessage(`🎊 Amazing! ${hospitalName} just welcomed ${milestone.toLocaleString()} humans! Keep going!`);
+            } else {
+                addMessage(`🎉 Congratulations! ${hospitalName} has reached ${milestone.toLocaleString()} humans!`);
+            }
+        }
+    });
+}
+
+// Random code generation
+function generateCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+}
+
+function showCode(code) {
+    const codeElem = document.createElement('div');
+    codeElem.className = 'code-entry';
+    codeElem.textContent = 'Secret code: ' + code;
+    codesDisplay.appendChild(codeElem);
+    // Remove the visual display after 30 seconds to prevent clutter. The code remains valid until redeemed.
+    setTimeout(() => {
+        codeElem.remove();
+    }, 30000);
+}
+
+function maybeGenerateCode() {
+    // Codes have a rarity: only generate a code around 30% of the time
+    const chanceToGenerate = 0.3;
+    if (Math.random() < chanceToGenerate) {
+        const code = generateCode();
+        availableCodes.push(code);
+        showCode(code);
+        // If the Auto Redeemer upgrade is owned, automatically redeem the code immediately
+        if (autoRedeemerPurchased) {
+            redeemCode(code);
+        }
+    }
+}
+
+// Adjust background color based on human count
+function adjustBackground() {
+    // Dynamically adjust a dark radial gradient based on total human count.
+    // The more humans you have, the more vibrant the gradient becomes. The
+    // colours interpolate between a deep midnight palette and a slightly more
+    // saturated purple. A higher maxCount slows down the transition for
+    // smoother progression.
+    const maxCount = 2000000;
+    const ratio = Math.min(humanCount / maxCount, 1);
+    const base1 = { r: 13, g: 17, b: 40 };   // #0d1128
+    const base2 = { r: 4,  g: 5,  b: 10 };   // #04050a
+    const target1 = { r: 80, g: 50, b: 140 }; // richer violet
+    const target2 = { r: 30, g: 20, b: 70 };  // deeper purple
+    const r1 = Math.floor(base1.r + (target1.r - base1.r) * ratio);
+    const g1 = Math.floor(base1.g + (target1.g - base1.g) * ratio);
+    const b1 = Math.floor(base1.b + (target1.b - base1.b) * ratio);
+    const r2 = Math.floor(base2.r + (target2.r - base2.r) * ratio);
+    const g2 = Math.floor(base2.g + (target2.g - base2.g) * ratio);
+    const b2 = Math.floor(base2.b + (target2.b - base2.b) * ratio);
+    document.body.style.background = `radial-gradient(circle at center, rgb(${r1},${g1},${b1}), rgb(${r2},${g2},${b2}))`;
+}
+
+// Skeleton chance check
+function checkSkeletonChance() {
+    while (totalHumansProduced >= nextSkeletonCheck) {
+        // Increase the threshold by 2500 (2× skeleton rarity compared to original 5000)
+        nextSkeletonCheck += 2500;
+        const chance = 0.1 * skeletonSpawnModifier;
+        if (Math.random() < chance) {
+            skeletons.push({ created: Date.now() });
+        }
+    }
+}
+
+// Skeleton rotting
+function updateSkeletons() {
+    const now = Date.now();
+    skeletons = skeletons.filter(s => (now - s.created) < 150 * 1000);
+}
+
+// Passive generation loop
+setInterval(() => {
+    // Skeleton rotting
+    updateSkeletons();
+    // Add humans from production
+    const baseProduction = totalCps + totalSkeletonCps;
+    const multiplier = getTotalMultiplier();
+    let addedHumans = baseProduction * multiplier;
+    if (idleClickerPurchased) {
+        addedHumans *= 2;
+    }
+    humanCount += addedHumans;
+    totalHumansProduced += addedHumans;
+    // Check skeleton chance
+    checkSkeletonChance();
+    updateUI();
+    checkMilestones();
+    updateActiveBuffs();
+    updateBuffsUI();
+    saveGame();
+}, 1000);
+
+// Handle manual click
+bigHumanButton.addEventListener('click', (event) => {
+    humanCount += 1;
+    totalHumansProduced += 1;
+    checkSkeletonChance();
+    updateUI();
+    checkMilestones();
+    saveGame();
+    createRipple(event);
+    bounceButton(bigHumanButton);
+});
+
+// Initialize game
+// Load saved game state if available
+loadGame();
+initStore();
+initSkeletonStore();
+initSkeletonShop();
+updateUI();
+updateBuffsUI();
+
+// Greet the player on load
+if (totalHumansProduced === 0) {
+    addMessage(`Welcome to ${hospitalName}!`);
+} else {
+    addMessage(`Welcome back to ${hospitalName}!`);
+    checkMilestones();
+}
+
+// Ripple effect
+function createRipple(event) {
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    const diameter = Math.max(button.clientWidth, button.clientHeight);
+    const radius = diameter / 2;
+    ripple.classList.add('ripple');
+    ripple.style.width = ripple.style.height = `${diameter}px`;
+    ripple.style.left = `${event.clientX - rect.left - radius}px`;
+    ripple.style.top = `${event.clientY - rect.top - radius}px`;
+    const oldRipple = button.getElementsByClassName('ripple')[0];
+    if (oldRipple) {
+        oldRipple.remove();
+    }
+    button.appendChild(ripple);
+}
+
+// Bounce animation for button
+function bounceButton(button) {
+    button.classList.remove('bounce');
+    void button.offsetWidth;
+    button.classList.add('bounce');
+}
+
+// Generate a long list of narrative messages based on the hospital name
+function generateMessages() {
+    messages.length = 0;
+    const synonyms = ['produced', 'delivered', 'raised', 'brought to life', 'welcomed', 'nurtured', 'birthed', 'helped create'];
+    // create over 150 sentences (we generate 200 for variety)
+    for (let i = 0; i < 200; i++) {
+        const number = Math.floor(Math.random() * 9000000) + 1000000; // between 1,000,000 and 10,000,000
+        const synonym = synonyms[Math.floor(Math.random() * synonyms.length)];
+        messages.push(`${hospitalName} ${synonym} ${number.toLocaleString()} children.`);
+    }
+    // reset message index to start from the beginning
+    messageIndex = 0;
+    // clear existing messages display
+    messagesDisplay.innerHTML = '';
+}
+
+// Display messages one by one at regular intervals
+function showNextMessage() {
+    if (messages.length === 0) return;
+    // Append the next message
+    const msg = messages[messageIndex % messages.length];
+    const msgElem = document.createElement('div');
+    msgElem.textContent = msg;
+    messagesDisplay.appendChild(msgElem);
+    // Scroll to bottom to show newest message
+    messagesDisplay.scrollTop = messagesDisplay.scrollHeight;
+    messageIndex++;
+    // Schedule next message after a short delay
+    setTimeout(showNextMessage, 2000);
+}
+
+// Set hospital name based on input and regenerate messages
+hospitalNameButton.addEventListener('click', () => {
+    const name = hospitalNameInput.value.trim();
+    if (name) {
+        hospitalName = name;
+    } else {
+        hospitalName = 'Your hospital';
+    }
+    addMessage(`Hospital name set to ${hospitalName}.`);
+    saveGame();
+});
+
+// Redeem code button handler
+const codeInputElement = document.getElementById('code-input');
+const codeButtonElement = document.getElementById('code-button');
+if (codeButtonElement) {
+    codeButtonElement.addEventListener('click', () => {
+        const code = codeInputElement.value.trim().toUpperCase();
+        if (code) {
+            redeemCode(code);
+            codeInputElement.value = '';
+        }
+    });
+}
+    </script>
+</body>
+</html>
