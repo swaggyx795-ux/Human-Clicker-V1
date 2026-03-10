@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Hi Dashboard",
+  "version": "1.0",
+  "description": "Opens a dashboard with games when you type 'open' in the omnibox.",
+  "omnibox": {
+    "keyword": "open"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}
